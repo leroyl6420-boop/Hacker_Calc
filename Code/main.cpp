@@ -2,6 +2,7 @@
 #include "hardware/i2c.h"
 #include "ssd1306.h"
 #include <cstdio>
+#include <cmath>
 
 int main() {
     //Components
@@ -46,11 +47,23 @@ int main() {
     int morsePause = 250;
     int morseValue = 0;
 
+    uint64_t lastConfirmedPress3 = 0;
+    uint64_t lastConfirmedRelease3 = 0;
+    bool endParenthesis = false;
+
     //Variables
-    int operation[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    int operationValue = 0;
-    int number[10] = {10, 10, 10, 10, 10, 10, 10, 10, 10, 10};
-    int numberValue = 0;
+    enum TokenType {NUMBER, ADD, SUBTRACT, MULTIPLY, DIVIDE, POWER, ROOT, DECIMAL, PARENTHESIS};
+    struct Token {TokenType type; double value;};
+    Token expr[99];
+    int exprValue = 0;
+
+    Token sacrificeExpr[99];
+    int sacrificeExprValue = 0;
+
+    double answer = 0;
+    bool showAnswer = false;
+
+    bool checkMorse = false;
     char text[20];
     bool displayChange = true;
     int a = 0;
@@ -66,11 +79,6 @@ int main() {
     bool cChange = false;
     bool dChange = false;
     bool execute = false;
-
-    int value[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    int valuevalue = 0;
-    int symbol[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    int symbolvalue = 0;
 
     gpio_init(BUTTONBR);
     gpio_init(BUTTONBL);
@@ -228,67 +236,74 @@ int main() {
             if (buttonState2 == 0) {
                 if (aChange == true) {
                     if (a == 0) {
-                        number[numberValue] = 10;
-                        numberValue += 1;
-                        operation[operationValue] = 1;
-                        operationValue += 1;
+                        expr[exprValue].type = ADD;
+                        expr[exprValue].value = 0.0;
+                        exprValue += 1;
                         displayChange = true;
                     }
                     else {
-                        number[numberValue] = 10;
-                        numberValue += 1;
-                        operation[operationValue] = 2;
-                        operationValue += 1;
+                        expr[exprValue].type = MULTIPLY;
+                        expr[exprValue].value = 0.0;
+                        exprValue += 1;
                         displayChange = true;
                     }
                 }
                 if (bChange == true) {
                     if (b == 0) {
-                        number[numberValue] = 10;
-                        numberValue += 1;
-                        operation[operationValue] = 3;
-                        operationValue += 1;
+                        expr[exprValue].type = POWER;
+                        expr[exprValue].value = 0.0;
+                        exprValue += 1;
                         displayChange = true;
                     }
                     else {
-                        number[numberValue] = 10;
-                        numberValue += 1;
-                        operation[operationValue] = 4;
-                        operationValue += 1;
+                        expr[exprValue].type = ROOT;
+                        expr[exprValue].value = 0.0;
+                        exprValue += 1;
                         displayChange = true;
                     }
                 }
                 if (cChange == true) {
                     if (c == 0) {
-                        number[numberValue] = 10;
-                        numberValue += 1;
-                        operation[operationValue] = 5;
-                        operationValue += 1;
+                        expr[exprValue].type = SUBTRACT;
+                        expr[exprValue].value = 0.0;
+                        exprValue += 1;
                         displayChange = true;
                     }
                     else {
-                        number[numberValue] = 10;
-                        numberValue += 1;
-                        operation[operationValue] = 6;
-                        operationValue += 1;
+                        expr[exprValue].type = DIVIDE;
+                        expr[exprValue].value = 0.0;
+                        exprValue += 1;
                         displayChange = true;
                     }
                 }
                 if (dChange == true) {
                     if (d == 0) {
-                        number[numberValue] = 10;
-                        numberValue += 1;
-                        operation[operationValue] = 7;
-                        operationValue += 1;
+                        expr[exprValue].type = DECIMAL;
+                        expr[exprValue].value == 0.0;
+                        exprValue += 1;
                         displayChange = true;
                     }
                     else {
-                        number[numberValue] = 10;
-                        numberValue += 1;
-                        operation[operationValue] = 8;
-                        operationValue += 1;
-                        displayChange = true;
+                        lastConfirmedPress3 = time_us_64() / 1000;
+                        endParenthesis = true;
                     }
+                }
+            }
+            if (buttonState2 == 1 && endParenthesis == true) {
+                lastConfirmedRelease3 = time_us_64() / 1000;
+                if (lastConfirmedRelease3 - lastConfirmedPress3 > morsePause) {
+                    expr[exprValue].type = PARENTHESIS;
+                    expr[exprValue].value = 1.0;
+                    exprValue += 1;
+                    displayChange = true;
+                    endParenthesis = false;
+                }
+                else {
+                    expr[exprValue].type = PARENTHESIS;
+                    expr[exprValue].value = 0.0;
+                    exprValue += 1;
+                    displayChange = true;
+                    endParenthesis = false;
                 }
             }
         }
@@ -322,11 +337,10 @@ int main() {
                 lastConfirmedRelease2 = time_us_64() / 1000;
                 if (lastConfirmedRelease2 - lastConfirmedPress2 > morsePause) {
                     morseValue = 0;
-                    numberValue = 0;
-                    operationValue = 0;
+                    exprValue = 0;
                     for (int i = 0; i < 10; i++) {
-                        number[i] = 10;
-                        operation[i] = 0;
+                        expr[i].value = 0.0;
+                        expr[i].type = NUMBER;
                     }
                     displayChange = true;
                 }
@@ -341,89 +355,68 @@ int main() {
         //Morse to Numbers
 
         if (morseValue == 5) {
-            if (morse[0] == 0 && morse[1] == 1 && morse[2] == 1 && morse[3] == 1 && morse[4] == 1) {
-                number[numberValue] = 1;
-                numberValue += 1;
+            
+            // Validity Check
+            int morseChange = 0;
+            for (int i = 1; i < morseValue; i++) {
+                if (morse[i] != morse[i - 1]) {
+                    morseChange += 1;
+                }
+            }
+            if (morseChange < 2) {
+            checkMorse = true;
+            }
+            if (morseChange >= 2) {
+                checkMorse = false;
                 morseValue = 0;
                 displayChange = true;
-                operation[operationValue] = 0;
-                operationValue += 1;
             }
-            else if (morse[0] == 0 && morse[1] == 0 && morse[2] == 1 && morse[3] == 1 && morse[4] == 1) {
-                number[numberValue] = 2;
-                numberValue += 1;
-                morseValue = 0;
-                displayChange = true;
-                operation[operationValue] = 0;
-                operationValue += 1;
+
+            // 1-5
+            if (morse[0] == 0 && checkMorse == true) {
+                expr[exprValue].value = 0.0;
+                expr[exprValue].type = NUMBER;
+                for (int i = 0; i < morseValue; i++) {
+                    if (morse[i] == 0 && checkMorse == true) {
+                        expr[exprValue].value += 1.0;
+                    }
+                    else if (morse[i] == 1 && checkMorse == true) {
+                        exprValue += 1;
+                        morseValue = 0;
+                        displayChange = true;
+                        checkMorse = false;
+                    }
+                }
+                if (expr[exprValue].value == 5.0) {
+                    exprValue += 1;
+                    morseValue = 0;
+                    displayChange = true;
+                    checkMorse = false;
+                }
             }
-            else if (morse[0] == 0 && morse[1] == 0 && morse[2] == 0 && morse[3] == 1 && morse[4] == 1) {
-                number[numberValue] = 3;
-                numberValue += 1;
-                morseValue = 0;
-                displayChange = true;
-                operation[operationValue] = 0;
-                operationValue += 1;
-            }
-            else if (morse[0] == 0 && morse[1] == 0 && morse[2] == 0 && morse[3] == 0 && morse[4] == 1) {
-                number[numberValue] = 4;
-                numberValue += 1;
-                morseValue = 0;
-                displayChange = true;
-                operation[operationValue] = 0;
-                operationValue += 1;
-            }
-            else if (morse[0] == 0 && morse[1] == 0 && morse[2] == 0 && morse[3] == 0 && morse[4] == 0) {
-                number[numberValue] = 5;
-                numberValue += 1;
-                morseValue = 0;
-                displayChange = true;
-                operation[operationValue] = 0;
-                operationValue += 1;
-            }
-            else if (morse[0] == 1 && morse[1] == 0 && morse[2] == 0 && morse[3] == 0 && morse[4] == 0) {
-                number[numberValue] = 6;     
-                numberValue += 1;
-                morseValue = 0;      
-                displayChange = true;
-                operation[operationValue] = 0;
-                operationValue += 1;
-            }
-            else if (morse[0] == 1 && morse[1] == 1 && morse[2] == 0 && morse[3] == 0 && morse[4] == 0) {
-                number[numberValue] = 7;
-                numberValue += 1;
-                morseValue = 0;
-                displayChange = true;
-                operation[operationValue] = 0;
-                operationValue += 1;
-            }
-            else if (morse[0] == 1 && morse[1] == 1 && morse[2] == 1 && morse[3] == 0 && morse[4] == 0) {
-                number[numberValue] = 8;
-                numberValue += 1;
-                morseValue = 0;
-                displayChange = true;
-                operation[operationValue] = 0;
-                operationValue += 1;
-            }
-            else if (morse[0] == 1 && morse[1] == 1 && morse[2] == 1 && morse[3] == 1 && morse[4] == 0) {
-                number[numberValue] = 9;
-                numberValue += 1;
-                morseValue = 0;
-                displayChange = true;
-                operation[operationValue] = 0;
-                operationValue += 1;
-            }
-            else if (morse[1] == 1 && morse[2] == 1 && morse[3] == 1 && morse[4] == 1 && morse[0] == 1) {
-                number[numberValue] = 0;
-                numberValue += 1;
-                morseValue = 0;
-                displayChange = true;
-                operation[operationValue] = 0;
-                operationValue += 1;
-            }
-            else {
-                morseValue = 0;
-                displayChange = true;
+
+            // 6-10
+            if (morse[0] == 1 && checkMorse == true) {
+                expr[exprValue].value = 5.0;
+                expr[exprValue].type = NUMBER;
+                for (int i = 0; i < morseValue; i++) {
+                    if (morse[i] == 1 && checkMorse == true) {
+                        expr[exprValue].value += 1.0;
+                    }
+                    else if (morse[i] == 0 && checkMorse == true) {
+                        exprValue += 1;
+                        morseValue = 0;
+                        displayChange = true;
+                        checkMorse = false;
+                    }
+                }
+                if (expr[exprValue].value == 10.0) {
+                    expr[exprValue].value = 0.0;
+                    exprValue += 1;
+                    morseValue = 0;
+                    displayChange = true;
+                    checkMorse = false;
+                }
             }
         }
 
@@ -431,162 +424,244 @@ int main() {
 
         if (execute == true) {
 
-            // DETERMINING WHAT THE NUMBERS BETWEEN THE OPERATIONS ARE
-
-            valuevalue = 0;
-            for (int i = 0; i < 10; i++) {
-                value[i] = 0;
-            }
-            for (int i = 0; i < numberValue; i++) {
-                if (number[i] == 10) {
-                    valuevalue += 1;
-                }
-                else {
-                    value[valuevalue] = value[valuevalue] * 10 + number[i];
-                }
+            sacrificeExprValue = exprValue;
+            for (int i = 0; i < sacrificeExprValue; i++) {
+                sacrificeExpr[i].type = expr[i].type;
+                sacrificeExpr[i].value = expr[i].value;
             }
 
-            // DETERMINING THE OPERATIONS
+            // Combining Split Numbers
 
-            symbolvalue = 0;
-            for (int i = 0; i < 10; i++) {
-                symbol[i] = 0;
-            }
-            for (int i = 0; i < operationValue; i++) {
-                if (operation[i] != 0) {
-                    symbol[symbolvalue] = operation[i];
-                    symbolvalue += 1;
-                }
-                else {
-                    //Nothing just skip
-                }
-            }
-
-            // ACTUALLY COMPUTING
-
-            //Multiplication
-            for (int i = 0; i < symbolvalue; i++) {
-                if (symbol[i] == 2) {
-                    value[i] = value[i] * value[i + 1];
-                    for (int x = i + 1; x < valuevalue; x++) {
-                        value[x] = value[x + 1];
+            for (int i = 0; i < sacrificeExprValue - 1; i++) {
+                if (sacrificeExpr[i].type == NUMBER && sacrificeExpr[i + 1].type == NUMBER) {
+                    sacrificeExpr[i].value = sacrificeExpr[i].value * 10 + sacrificeExpr[i + 1].value;
+                    for (int x = i + 2; x < sacrificeExprValue; x++) {
+                        sacrificeExpr[x - 1].type = sacrificeExpr[x].type;
+                        sacrificeExpr[x - 1].value = sacrificeExpr[x].value;
                     }
-                    valuevalue -= 1;
-
-                    for (int x = i; x < symbolvalue - 1; x++) {
-                        symbol[x] = symbol[x + 1];
-                    }
-                    symbolvalue -= 1;
+                    sacrificeExprValue -= 1;
                     i -= 1;
                 }
             }
 
-            //Division
-            for (int i = 0; i < symbolvalue; i++) {
-                if (symbol[i] == 6) {
-                    value[i] = value[i] / value[i + 1];
-                    for (int x = i + 1; x < valuevalue; x++) {
-                        value[x] = value[x + 1];
-                    }
-                    valuevalue -= 1;
+            // Computing Numbers and Operations
 
-                    for (int x = i; x < symbolvalue - 1; x++) {
-                        symbol[x] = symbol[x + 1];
+            int parenthesisThickness = 0;
+            int endParenthesisValue = 0;
+
+            for (int i = 0; i < sacrificeExprValue; i++) {
+                if (sacrificeExpr[i].type == DECIMAL) {
+                    int x = 0;
+                    int rooksac = sacrificeExpr[i + 1].value;
+                    while (rooksac != 0) {
+                        rooksac = rooksac / 10;
+                        x += 1;
                     }
-                    symbolvalue -= 1;
+                    sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value + sacrificeExpr[i + 1].value / pow(10, x);
+                    for (int x = i; x < sacrificeExprValue - 2; x++) {
+                        sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                        sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                    }
+                    sacrificeExprValue -= 2;
                     i -= 1;
+                }
+                if (sacrificeExpr[i].type == PARENTHESIS) {
+                    if (sacrificeExpr[i].value == 0) {
+
+                        int skip = 0;
+                        
+                        for (int x = i + 1; !(sacrificeExpr[x].type == PARENTHESIS && sacrificeExpr[x].value == 1 && skip == 0); x++) {
+                            if (sacrificeExpr[x].type == PARENTHESIS && sacrificeExpr[x].value == 0) {
+                                skip += 1;
+                            }
+                            if (sacrificeExpr[x].type == PARENTHESIS && sacrificeExpr[x].value == 1 && skip > 0) {
+                                skip -= 1;
+                            }
+                            if (sacrificeExpr[x].type != NUMBER && sacrificeExpr[x].type != PARENTHESIS) {
+                                sacrificeExpr[x].value += 1;
+                            }
+                            if (sacrificeExpr[x + 1].type == PARENTHESIS && sacrificeExpr[x + 1].value == 1 && skip == 0) {
+                                endParenthesisValue = x;
+                            }
+                        }
+
+                        parenthesisThickness += 1;
+
+                    }
+
+                    for (int x = i; x < sacrificeExprValue - 1; x++) {
+                        sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                        sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                    }
+                    sacrificeExprValue -= 1;
+                    i -= 1;
+
+                    for (int x = endParenthesisValue; x < sacrificeExprValue - 1; x++) {
+                        sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                        sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                    }
+                    sacrificeExprValue -= 1;
+
                 }
             }
 
-            //Addition
-            for (int i = 0; i < symbolvalue; i++) {
-                if (symbol[i] == 1) {
-                    value[i] = value[i] + value[i + 1];
-                    for (int x = i + 1; x < valuevalue; x++) {
-                        value[x] = value[x + 1];
-                    }
-                    valuevalue -= 1;
+            while (parenthesisThickness >= 0) {
 
-                    for (int x = i; x < symbolvalue - 1; x++) {
-                        symbol[x] = symbol[x + 1];
+                for (int i = 0; i < sacrificeExprValue; i++) {
+                    if (sacrificeExpr[i].type == POWER && sacrificeExpr[i].value == parenthesisThickness) {
+                        sacrificeExpr[i - 1].value = pow(sacrificeExpr[i - 1].value, sacrificeExpr[i + 1].value);
+                        for (int x = i; x < sacrificeExprValue - 2; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                        }
+                        sacrificeExprValue -= 2;
+                        i -= 1;
                     }
-                    symbolvalue -= 1;
-                    i -= 1;
+                    if (sacrificeExpr[i].type == ROOT && sacrificeExpr[i].value == parenthesisThickness) {
+                        sacrificeExpr[i - 1].value = pow(sacrificeExpr[i - 1].value, 1.0 / sacrificeExpr[i + 1].value);
+                        for (int x = i; x < sacrificeExprValue - 2; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                        }
+                        sacrificeExprValue -= 2;
+                        i -= 1;
+                    }
                 }
+            
+                for (int i = 0; i < sacrificeExprValue; i++) {
+                    if (sacrificeExpr[i].type == MULTIPLY && sacrificeExpr[i].value == parenthesisThickness) {
+                        sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value * sacrificeExpr[i + 1].value;
+                        for (int x = i; x < sacrificeExprValue - 2; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                        }
+                        sacrificeExprValue -= 2;
+                        i -= 1;
+                    }
+                    if (sacrificeExpr[i].type == DIVIDE && sacrificeExpr[i].value == parenthesisThickness) {
+                        sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value / sacrificeExpr[i + 1].value;
+                        for (int x = i; x < sacrificeExprValue - 2; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                        }
+                        sacrificeExprValue -= 2;
+                        i -= 1;
+                    }
+                }
+
+                for (int i = 0; i < sacrificeExprValue; i++) {
+                    if (sacrificeExpr[i].type == ADD && sacrificeExpr[i].value == parenthesisThickness) {
+                        sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value + sacrificeExpr[i + 1].value;
+                        for (int x = i; x < sacrificeExprValue - 2; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                        }
+                        sacrificeExprValue -= 2;
+                        i -= 1;
+                    }
+                    if (sacrificeExpr[i].type == SUBTRACT && sacrificeExpr[i].value == parenthesisThickness) {
+                        sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value - sacrificeExpr[i + 1].value;
+                        for (int x = i; x < sacrificeExprValue - 2; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                        }
+                        sacrificeExprValue -= 2;
+                        i -= 1;
+                    }
+                }
+
+                parenthesisThickness -= 1;
+
             }
 
-            //Subtraction
-            for (int i = 0; i < symbolvalue; i++) {
-                if (symbol[i] == 5) {
-                    value[i] = value[i] - value[i + 1];
-                    for (int x = i + 1; x < valuevalue; x++) {
-                        value[x] = value[x + 1];
-                    }
-                    valuevalue -= 1;
-
-                    for (int x = i; x < symbolvalue - 1; x++) {
-                        symbol[x] = symbol[x + 1];
-                    }
-                    symbolvalue -= 1;
-                    i -= 1;
-                }
-            }
+            answer = sacrificeExpr[0].value;
+            showAnswer = true;
 
         }
+
+        execute = false;
 
         //Display
 
         if (displayChange == true) {
+
             ssd1306_clear();
 
-            //Number/Operation Display
+            // Input Number/Operation Display
 
-            for (int i = 0; i < numberValue; i++) {
-                if (number[i] != 10) {
-                    snprintf(text, sizeof(text), "%d", number[i]);
-                    ssd1306_text(i * 10, 20, text);
+            int x[5] = {0, 0, 0, 0, 0};
+            int xValue = 0;
+
+            for (int i = 0; i < exprValue; i++) {
+
+                if (x[xValue] > 120) {
+                    xValue += 1;
                 }
-                else {
-                    if (operation[i] == 1) {
-                        ssd1306_text(i * 10, 20, "+");
-                    }
-                    if (operation[i] == 2) {
-                        ssd1306_text(i * 10, 20, "X");
-                    }
-                    if (operation[i] == 3) {
-                        ssd1306_text(i * 10, 20, "P");
-                    }
-                    if (operation[i] == 4) {
-                        ssd1306_text(i * 10, 20, "R");
-                    }
-                    if (operation[i] == 5) {
-                        ssd1306_text(i * 10, 20, "-");
-                    }
-                    if (operation[i] == 6) {
-                        ssd1306_text(i * 10, 20, "/");
+
+                if (expr[i].type == NUMBER) {
+                    snprintf(text, sizeof(text), "%d", (int)expr[i].value);
+                    ssd1306_text(x[xValue], xValue * 8 + 16, text);
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == ADD) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "+");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == SUBTRACT) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "-");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == DIVIDE) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "/");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == MULTIPLY) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "X");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == POWER) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "P");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == ROOT) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "R");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == DECIMAL) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, ".");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == PARENTHESIS) {
+                    if (expr[i].value == 1) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, ")");
                     }
                     else {
-                        //Add move on and execute signals here!
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "(");
                     }
+                    x[xValue] += 6;
                 }
+            }
+
+            // Answer Display
+
+            if (showAnswer == true) {
+                snprintf(text, sizeof(text), "%.2f", answer);
+                ssd1306_text(0, 0, text);
             }
 
             //Morse Display
 
             for (int i = 0; i < morseValue; i++) {
                 if (morse[i] == 1) {
-                    ssd1306_text(i * 10, 50, "-");
+                    ssd1306_line(i * 10 + 2, 60, i * 10 + 8, 60);
+                    ssd1306_line(i * 10 + 2, 61, i * 10 + 8, 61);
                 }
                 if (morse[i] == 0) {
-                    ssd1306_text(i * 10, 50, ".");
+                    ssd1306_line(i * 10 + 4, 60, i * 10 + 5, 60);
+                    ssd1306_line(i * 10 + 4, 61, i * 10 + 5, 61);
                 }
             }
-
-            for (int i = 0; i <= valuevalue; i++) {
-                snprintf(text, sizeof(text), "%d", value[i]);
-                ssd1306_text(0, i * 10, text);
-            }
-
+            
             ssd1306_show(i2c0, OLED_ADDR);
         }
 
