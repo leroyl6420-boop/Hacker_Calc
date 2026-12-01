@@ -32,8 +32,8 @@ Here is the wiring diagram:
 | 11    |           |          |                 |
 | 12    | SW TR     | A        | Power of X      |
 | 13    | SW TR     | B        | Root of X       |
-| 14    | SW BR     | A        | Prev. Ans       |
-| 15    | SW BR     | B        | Move On         |
+| 14    | SW BR     | A        | Decimal         |
+| 15    | SW BR     | B        | Parentheses     |
 | 26    |           |          |                 |
 | 27    |           |          |                 |
 | 28    |           |          |                 |
