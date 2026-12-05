@@ -52,7 +52,7 @@ int main() {
     bool endParenthesis = false;
 
     //Variables
-    enum TokenType {NUMBER, ADD, SUBTRACT, MULTIPLY, DIVIDE, POWER, ROOT, DECIMAL, PARENTHESIS};
+    enum TokenType {NUMBER, ADD, SUBTRACT, MULTIPLY, DIVIDE, POWER, ROOT, DECIMAL, PARENTHESIS, SIN, COS, TAN, LOG, Pi, X, FACTORIAL, ANS};
     struct Token {TokenType type; double value;};
     Token expr[99];
     int exprValue = 0;
@@ -62,6 +62,9 @@ int main() {
 
     double answer = 0;
     bool showAnswer = false;
+
+    const double PI = 3.14159265;
+    double radians = 0.0;
 
     bool checkMorse = false;
     char text[20];
@@ -158,8 +161,6 @@ int main() {
         b = gpio_get(SWTRA);
         if (lastB != b) {
             bChange = true;
-            aChange = false;
-            cChange = false;
             dChange = false;
             if (b == 0) {
                 b = 0;
@@ -173,9 +174,9 @@ int main() {
         c = gpio_get(SWBLA);
         if (lastC != c) {
             cChange = true;
+            dChange = false;
             aChange = false;
             bChange = false;
-            dChange = false;
             if (c == 0) {
                 c = 0;
             }
@@ -188,8 +189,6 @@ int main() {
         d = gpio_get(SWBRA);
         if (lastD != d) {
             dChange = true;
-            aChange = false;
-            cChange = false;
             bChange = false;
             if (d == 0) {
                 d = 0;
@@ -236,56 +235,124 @@ int main() {
             if (buttonState2 == 0) {
                 if (aChange == true) {
                     if (a == 0) {
-                        expr[exprValue].type = ADD;
-                        expr[exprValue].value = 0.0;
-                        exprValue += 1;
-                        displayChange = true;
+                        if (bChange == true) {
+                            if (b == 0) {
+                                expr[exprValue].type = ADD;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                            else {
+                                expr[exprValue].type = MULTIPLY;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                        }
+                        if (dChange == true) {
+                            if (d == 0) {
+                                expr[exprValue].type = SUBTRACT;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                            else {
+                                expr[exprValue].type = DIVIDE;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                        }
                     }
                     else {
-                        expr[exprValue].type = MULTIPLY;
-                        expr[exprValue].value = 0.0;
-                        exprValue += 1;
-                        displayChange = true;
-                    }
-                }
-                if (bChange == true) {
-                    if (b == 0) {
-                        expr[exprValue].type = POWER;
-                        expr[exprValue].value = 0.0;
-                        exprValue += 1;
-                        displayChange = true;
-                    }
-                    else {
-                        expr[exprValue].type = ROOT;
-                        expr[exprValue].value = 0.0;
-                        exprValue += 1;
-                        displayChange = true;
+                        if (bChange == true) {
+                            if (b == 0) {
+                                expr[exprValue].type = POWER;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                            else {
+                                expr[exprValue].type = ROOT;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                        }
+                        if (dChange == true) {
+                            if (d == 0) {
+                                expr[exprValue].type = DECIMAL;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                            else {
+                                lastConfirmedPress3 = time_us_64() / 1000;
+                                endParenthesis = true;
+                            }
+                        }
                     }
                 }
                 if (cChange == true) {
                     if (c == 0) {
-                        expr[exprValue].type = SUBTRACT;
-                        expr[exprValue].value = 0.0;
-                        exprValue += 1;
-                        displayChange = true;
+                        if (bChange == true) {
+                            if (b == 0) {
+                                expr[exprValue].type = LOG;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                            else {
+                                expr[exprValue].type = SIN;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                        }
+                        if (dChange == true) {
+                            if (d == 0) {
+                                expr[exprValue].type = COS;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                            else {
+                                expr[exprValue].type = TAN;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                        }
                     }
                     else {
-                        expr[exprValue].type = DIVIDE;
-                        expr[exprValue].value = 0.0;
-                        exprValue += 1;
-                        displayChange = true;
-                    }
-                }
-                if (dChange == true) {
-                    if (d == 0) {
-                        expr[exprValue].type = DECIMAL;
-                        expr[exprValue].value == 0.0;
-                        exprValue += 1;
-                        displayChange = true;
-                    }
-                    else {
-                        lastConfirmedPress3 = time_us_64() / 1000;
-                        endParenthesis = true;
+                        if (bChange == true) {
+                            if (b == 0) {
+                                expr[exprValue].type = X;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                            else {
+                                expr[exprValue].type = Pi;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                        }
+                        if (dChange == true) {
+                            if (d == 0) {
+                                expr[exprValue].type = FACTORIAL;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                            else {
+                                expr[exprValue].type = ANS;
+                                expr[exprValue].value = 0.0;
+                                exprValue += 1;
+                                displayChange = true;
+                            }
+                        }
                     }
                 }
             }
@@ -387,7 +454,7 @@ int main() {
                         checkMorse = false;
                     }
                 }
-                if (expr[exprValue].value == 5.0) {
+                if (expr[exprValue].value == 5.0 && checkMorse == true) {
                     exprValue += 1;
                     morseValue = 0;
                     displayChange = true;
@@ -410,7 +477,7 @@ int main() {
                         checkMorse = false;
                     }
                 }
-                if (expr[exprValue].value == 10.0) {
+                if (expr[exprValue].value == 10.0 && checkMorse == true) {
                     expr[exprValue].value = 0.0;
                     exprValue += 1;
                     morseValue = 0;
@@ -508,6 +575,45 @@ int main() {
             while (parenthesisThickness >= 0) {
 
                 for (int i = 0; i < sacrificeExprValue; i++) {
+                    if (sacrificeExpr[i].type == Pi && sacrificeExpr[i].value == parenthesisThickness) {
+                        if (sacrificeExpr[i - 1].type == NUMBER) {
+                            sacrificeExprValue += 1;
+                            for (int x = sacrificeExprValue - 1; x > i; x -= 1) {
+                                sacrificeExpr[x].type = sacrificeExpr[x - 1].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x - 1].value;
+                            }
+                            sacrificeExpr[i].type = MULTIPLY;
+                            sacrificeExpr[i].value = sacrificeExpr[i + 1].value;
+                            sacrificeExpr[i + 1].type = NUMBER;
+                            sacrificeExpr[i + 1].value = PI;
+                            i -= 1;
+                        }
+                        else {
+                            sacrificeExpr[i].type = NUMBER;
+                            sacrificeExpr[i].value = PI;
+                        }
+                    }
+                    if (sacrificeExpr[i].type == ANS && sacrificeExpr[i].value == parenthesisThickness) {
+                        if (sacrificeExpr[i - 1].type == NUMBER) {
+                            sacrificeExprValue += 1;
+                            for (int x = sacrificeExprValue - 1; x > i; x -= 1) {
+                                sacrificeExpr[x].type = sacrificeExpr[x - 1].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x - 1].value;
+                            }
+                            sacrificeExpr[i].type = MULTIPLY;
+                            sacrificeExpr[i].value = sacrificeExpr[i + 1].value;
+                            sacrificeExpr[i + 1].type = NUMBER;
+                            sacrificeExpr[i + 1].value = answer;
+                            i -= 1;
+                        }
+                        else {
+                            sacrificeExpr[i].type = NUMBER;
+                            sacrificeExpr[i].value = answer;
+                        }
+                    }
+                }
+
+                for (int i = 0; i < sacrificeExprValue; i++) {
                     if (sacrificeExpr[i].type == POWER && sacrificeExpr[i].value == parenthesisThickness) {
                         sacrificeExpr[i - 1].value = pow(sacrificeExpr[i - 1].value, sacrificeExpr[i + 1].value);
                         for (int x = i; x < sacrificeExprValue - 2; x++) {
@@ -524,6 +630,58 @@ int main() {
                             sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
                         }
                         sacrificeExprValue -= 2;
+                        i -= 1;
+                    }
+                    if (sacrificeExpr[i].type == FACTORIAL && sacrificeExpr[i].value == parenthesisThickness) {
+                        int z = 1;
+                        for (int x = 0; x < sacrificeExpr[i - 1].value; x++) {
+                            z = (sacrificeExpr[i - 1].value - x) * z;
+                        }
+                        sacrificeExpr[i - 1].value = z;
+                        for (int x = i; x < sacrificeExprValue - 1; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                        }
+                        sacrificeExprValue -= 1;
+                        i -= 1;
+                    }
+                }
+
+                for (int i = 0; i < sacrificeExprValue; i++) {
+                    if (sacrificeExpr[i].type == LOG && sacrificeExpr[i].value == parenthesisThickness) {
+                        sacrificeExpr[i + 1].value = log10(sacrificeExpr[i + 1].value);
+                        for (int x = i; x < sacrificeExprValue - 1; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                        }
+                        sacrificeExprValue -= 1;
+                        i -= 1;
+                    }
+                    if (sacrificeExpr[i].type == SIN && sacrificeExpr[i].value == parenthesisThickness) {
+                        sacrificeExpr[i + 1].value = sin(sacrificeExpr[i + 1].value * PI / 180.0);
+                        for (int x = i; x < sacrificeExprValue - 1; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                        }
+                        sacrificeExprValue -= 1;
+                        i -= 1;
+                    }
+                    if (sacrificeExpr[i].type == COS && sacrificeExpr[i].value == parenthesisThickness) {
+                        sacrificeExpr[i + 1].value = cos(sacrificeExpr[i + 1].value * PI / 180.0);
+                        for (int x = i; x < sacrificeExprValue - 1; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                        }
+                        sacrificeExprValue -= 1;
+                        i -= 1;
+                    }
+                    if (sacrificeExpr[i].type == TAN && sacrificeExpr[i].value == parenthesisThickness) {
+                        sacrificeExpr[i + 1].value = tan(sacrificeExpr[i + 1].value * PI / 180.0);
+                        for (int x = i; x < sacrificeExprValue - 1; x++) {
+                            sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                            sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                        }
+                        sacrificeExprValue -= 1;
                         i -= 1;
                     }
                 }
@@ -616,11 +774,13 @@ int main() {
                     x[xValue] += 6;
                 }
                 if (expr[i].type == MULTIPLY) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "X");
+                    ssd1306_line(x[xValue] + 3, xValue * 8 + 18, x[xValue] + 4, xValue * 8 + 18);
+                    ssd1306_line(x[xValue] + 4, xValue * 8 + 18, x[xValue] + 4, xValue * 8 + 19);
+                    ssd1306_line(x[xValue] + 4, xValue * 8 + 19, x[xValue] + 3, xValue * 8 + 19);
                     x[xValue] += 6;
                 }
                 if (expr[i].type == POWER) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "P");
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "E");
                     x[xValue] += 6;
                 }
                 if (expr[i].type == ROOT) {
@@ -629,6 +789,38 @@ int main() {
                 }
                 if (expr[i].type == DECIMAL) {
                     ssd1306_text(x[xValue], xValue * 8 + 16, ".");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == LOG) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "L");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == SIN) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "S");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == COS) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "C");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == TAN) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "T");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == FACTORIAL) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "F");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == X) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "X");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == Pi) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "P");
+                    x[xValue] += 6;
+                }
+                if (expr[i].type == ANS) {
+                    ssd1306_text(x[xValue], xValue * 8 + 16, "A");
                     x[xValue] += 6;
                 }
                 if (expr[i].type == PARENTHESIS) {
