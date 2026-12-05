@@ -60,8 +60,15 @@ int main() {
     Token sacrificeExpr[99];
     int sacrificeExprValue = 0;
 
+    Token graphExpr[99];
+    int graphExprValue = 0;
+
     double answer = 0;
     bool showAnswer = false;
+
+    bool graph = false;
+
+    int parenthesisThickness = 0;
 
     const double PI = 3.14159265;
     double radians = 0.0;
@@ -513,7 +520,7 @@ int main() {
 
             // Computing Numbers and Operations
 
-            int parenthesisThickness = 0;
+            parenthesisThickness = 0;
             int endParenthesisValue = 0;
 
             for (int i = 0; i < sacrificeExprValue; i++) {
@@ -572,168 +579,177 @@ int main() {
                 }
             }
 
-            while (parenthesisThickness >= 0) {
-
-                for (int i = 0; i < sacrificeExprValue; i++) {
-                    if (sacrificeExpr[i].type == Pi && sacrificeExpr[i].value == parenthesisThickness) {
-                        if (sacrificeExpr[i - 1].type == NUMBER) {
-                            sacrificeExprValue += 1;
-                            for (int x = sacrificeExprValue - 1; x > i; x -= 1) {
-                                sacrificeExpr[x].type = sacrificeExpr[x - 1].type;
-                                sacrificeExpr[x].value = sacrificeExpr[x - 1].value;
-                            }
-                            sacrificeExpr[i].type = MULTIPLY;
-                            sacrificeExpr[i].value = sacrificeExpr[i + 1].value;
-                            sacrificeExpr[i + 1].type = NUMBER;
-                            sacrificeExpr[i + 1].value = PI;
-                            i -= 1;
-                        }
-                        else {
-                            sacrificeExpr[i].type = NUMBER;
-                            sacrificeExpr[i].value = PI;
-                        }
-                    }
-                    if (sacrificeExpr[i].type == ANS && sacrificeExpr[i].value == parenthesisThickness) {
-                        if (sacrificeExpr[i - 1].type == NUMBER) {
-                            sacrificeExprValue += 1;
-                            for (int x = sacrificeExprValue - 1; x > i; x -= 1) {
-                                sacrificeExpr[x].type = sacrificeExpr[x - 1].type;
-                                sacrificeExpr[x].value = sacrificeExpr[x - 1].value;
-                            }
-                            sacrificeExpr[i].type = MULTIPLY;
-                            sacrificeExpr[i].value = sacrificeExpr[i + 1].value;
-                            sacrificeExpr[i + 1].type = NUMBER;
-                            sacrificeExpr[i + 1].value = answer;
-                            i -= 1;
-                        }
-                        else {
-                            sacrificeExpr[i].type = NUMBER;
-                            sacrificeExpr[i].value = answer;
-                        }
-                    }
+            for (int i = 0; i < sacrificeExprValue; i++) {
+                if (sacrificeExpr[i].type == X) {
+                    graph = true;
                 }
-
-                for (int i = 0; i < sacrificeExprValue; i++) {
-                    if (sacrificeExpr[i].type == POWER && sacrificeExpr[i].value == parenthesisThickness) {
-                        sacrificeExpr[i - 1].value = pow(sacrificeExpr[i - 1].value, sacrificeExpr[i + 1].value);
-                        for (int x = i; x < sacrificeExprValue - 2; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
-                        }
-                        sacrificeExprValue -= 2;
-                        i -= 1;
-                    }
-                    if (sacrificeExpr[i].type == ROOT && sacrificeExpr[i].value == parenthesisThickness) {
-                        sacrificeExpr[i - 1].value = pow(sacrificeExpr[i - 1].value, 1.0 / sacrificeExpr[i + 1].value);
-                        for (int x = i; x < sacrificeExprValue - 2; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
-                        }
-                        sacrificeExprValue -= 2;
-                        i -= 1;
-                    }
-                    if (sacrificeExpr[i].type == FACTORIAL && sacrificeExpr[i].value == parenthesisThickness) {
-                        int z = 1;
-                        for (int x = 0; x < sacrificeExpr[i - 1].value; x++) {
-                            z = (sacrificeExpr[i - 1].value - x) * z;
-                        }
-                        sacrificeExpr[i - 1].value = z;
-                        for (int x = i; x < sacrificeExprValue - 1; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
-                        }
-                        sacrificeExprValue -= 1;
-                        i -= 1;
-                    }
-                }
-
-                for (int i = 0; i < sacrificeExprValue; i++) {
-                    if (sacrificeExpr[i].type == LOG && sacrificeExpr[i].value == parenthesisThickness) {
-                        sacrificeExpr[i + 1].value = log10(sacrificeExpr[i + 1].value);
-                        for (int x = i; x < sacrificeExprValue - 1; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
-                        }
-                        sacrificeExprValue -= 1;
-                        i -= 1;
-                    }
-                    if (sacrificeExpr[i].type == SIN && sacrificeExpr[i].value == parenthesisThickness) {
-                        sacrificeExpr[i + 1].value = sin(sacrificeExpr[i + 1].value * PI / 180.0);
-                        for (int x = i; x < sacrificeExprValue - 1; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
-                        }
-                        sacrificeExprValue -= 1;
-                        i -= 1;
-                    }
-                    if (sacrificeExpr[i].type == COS && sacrificeExpr[i].value == parenthesisThickness) {
-                        sacrificeExpr[i + 1].value = cos(sacrificeExpr[i + 1].value * PI / 180.0);
-                        for (int x = i; x < sacrificeExprValue - 1; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
-                        }
-                        sacrificeExprValue -= 1;
-                        i -= 1;
-                    }
-                    if (sacrificeExpr[i].type == TAN && sacrificeExpr[i].value == parenthesisThickness) {
-                        sacrificeExpr[i + 1].value = tan(sacrificeExpr[i + 1].value * PI / 180.0);
-                        for (int x = i; x < sacrificeExprValue - 1; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
-                        }
-                        sacrificeExprValue -= 1;
-                        i -= 1;
-                    }
-                }
-            
-                for (int i = 0; i < sacrificeExprValue; i++) {
-                    if (sacrificeExpr[i].type == MULTIPLY && sacrificeExpr[i].value == parenthesisThickness) {
-                        sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value * sacrificeExpr[i + 1].value;
-                        for (int x = i; x < sacrificeExprValue - 2; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
-                        }
-                        sacrificeExprValue -= 2;
-                        i -= 1;
-                    }
-                    if (sacrificeExpr[i].type == DIVIDE && sacrificeExpr[i].value == parenthesisThickness) {
-                        sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value / sacrificeExpr[i + 1].value;
-                        for (int x = i; x < sacrificeExprValue - 2; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
-                        }
-                        sacrificeExprValue -= 2;
-                        i -= 1;
-                    }
-                }
-
-                for (int i = 0; i < sacrificeExprValue; i++) {
-                    if (sacrificeExpr[i].type == ADD && sacrificeExpr[i].value == parenthesisThickness) {
-                        sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value + sacrificeExpr[i + 1].value;
-                        for (int x = i; x < sacrificeExprValue - 2; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
-                        }
-                        sacrificeExprValue -= 2;
-                        i -= 1;
-                    }
-                    if (sacrificeExpr[i].type == SUBTRACT && sacrificeExpr[i].value == parenthesisThickness) {
-                        sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value - sacrificeExpr[i + 1].value;
-                        for (int x = i; x < sacrificeExprValue - 2; x++) {
-                            sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
-                            sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
-                        }
-                        sacrificeExprValue -= 2;
-                        i -= 1;
-                    }
-                }
-
-                parenthesisThickness -= 1;
-
             }
 
-            answer = sacrificeExpr[0].value;
-            showAnswer = true;
+            if (graph == false) {
+                while (parenthesisThickness >= 0) {
+
+                    for (int i = 0; i < sacrificeExprValue; i++) {
+                        if (sacrificeExpr[i].type == Pi && sacrificeExpr[i].value == parenthesisThickness) {
+                            if (sacrificeExpr[i - 1].type == NUMBER) {
+                                sacrificeExprValue += 1;
+                                for (int x = sacrificeExprValue - 1; x > i; x -= 1) {
+                                    sacrificeExpr[x].type = sacrificeExpr[x - 1].type;
+                                    sacrificeExpr[x].value = sacrificeExpr[x - 1].value;
+                                }
+                                sacrificeExpr[i].type = MULTIPLY;
+                                sacrificeExpr[i].value = sacrificeExpr[i + 1].value;
+                                sacrificeExpr[i + 1].type = NUMBER;
+                                sacrificeExpr[i + 1].value = PI;
+                                i -= 1;
+                            }
+                            else {
+                                sacrificeExpr[i].type = NUMBER;
+                                sacrificeExpr[i].value = PI;
+                            }
+                        }
+                        if (sacrificeExpr[i].type == ANS && sacrificeExpr[i].value == parenthesisThickness) {
+                            if (sacrificeExpr[i - 1].type == NUMBER) {
+                                sacrificeExprValue += 1;
+                                for (int x = sacrificeExprValue - 1; x > i; x -= 1) {
+                                    sacrificeExpr[x].type = sacrificeExpr[x - 1].type;
+                                    sacrificeExpr[x].value = sacrificeExpr[x - 1].value;
+                                }
+                                sacrificeExpr[i].type = MULTIPLY;
+                                sacrificeExpr[i].value = sacrificeExpr[i + 1].value;
+                                sacrificeExpr[i + 1].type = NUMBER;
+                                sacrificeExpr[i + 1].value = answer;
+                                i -= 1;
+                            }
+                            else {
+                                sacrificeExpr[i].type = NUMBER;
+                                sacrificeExpr[i].value = answer;
+                            }
+                        }
+                    }
+
+                    for (int i = 0; i < sacrificeExprValue; i++) {
+                        if (sacrificeExpr[i].type == POWER && sacrificeExpr[i].value == parenthesisThickness) {
+                            sacrificeExpr[i - 1].value = pow(sacrificeExpr[i - 1].value, sacrificeExpr[i + 1].value);
+                            for (int x = i; x < sacrificeExprValue - 2; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                            }
+                            sacrificeExprValue -= 2;
+                            i -= 1;
+                        }
+                        if (sacrificeExpr[i].type == ROOT && sacrificeExpr[i].value == parenthesisThickness) {
+                            sacrificeExpr[i - 1].value = pow(sacrificeExpr[i - 1].value, 1.0 / sacrificeExpr[i + 1].value);
+                            for (int x = i; x < sacrificeExprValue - 2; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                            }
+                            sacrificeExprValue -= 2;
+                            i -= 1;
+                        }
+                        if (sacrificeExpr[i].type == FACTORIAL && sacrificeExpr[i].value == parenthesisThickness) {
+                            int z = 1;
+                            for (int x = 0; x < sacrificeExpr[i - 1].value; x++) {
+                                z = (sacrificeExpr[i - 1].value - x) * z;
+                            }
+                            sacrificeExpr[i - 1].value = z;
+                            for (int x = i; x < sacrificeExprValue - 1; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                            }
+                            sacrificeExprValue -= 1;
+                            i -= 1;
+                        }
+                    }
+
+                    for (int i = 0; i < sacrificeExprValue; i++) {
+                        if (sacrificeExpr[i].type == LOG && sacrificeExpr[i].value == parenthesisThickness) {
+                            sacrificeExpr[i + 1].value = log10(sacrificeExpr[i + 1].value);
+                            for (int x = i; x < sacrificeExprValue - 1; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                            }
+                            sacrificeExprValue -= 1;
+                            i -= 1;
+                        }
+                        if (sacrificeExpr[i].type == SIN && sacrificeExpr[i].value == parenthesisThickness) {
+                            sacrificeExpr[i + 1].value = sin(sacrificeExpr[i + 1].value * PI / 180.0);
+                            for (int x = i; x < sacrificeExprValue - 1; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                            }
+                            sacrificeExprValue -= 1;
+                            i -= 1;
+                        }
+                        if (sacrificeExpr[i].type == COS && sacrificeExpr[i].value == parenthesisThickness) {
+                            sacrificeExpr[i + 1].value = cos(sacrificeExpr[i + 1].value * PI / 180.0);
+                            for (int x = i; x < sacrificeExprValue - 1; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                            }
+                            sacrificeExprValue -= 1;
+                            i -= 1;
+                        }
+                        if (sacrificeExpr[i].type == TAN && sacrificeExpr[i].value == parenthesisThickness) {
+                            sacrificeExpr[i + 1].value = tan(sacrificeExpr[i + 1].value * PI / 180.0);
+                            for (int x = i; x < sacrificeExprValue - 1; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 1].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 1].value;
+                            }
+                            sacrificeExprValue -= 1;
+                            i -= 1;
+                        }
+                    }
+                
+                    for (int i = 0; i < sacrificeExprValue; i++) {
+                        if (sacrificeExpr[i].type == MULTIPLY && sacrificeExpr[i].value == parenthesisThickness) {
+                            sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value * sacrificeExpr[i + 1].value;
+                            for (int x = i; x < sacrificeExprValue - 2; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                            }
+                            sacrificeExprValue -= 2;
+                            i -= 1;
+                        }
+                        if (sacrificeExpr[i].type == DIVIDE && sacrificeExpr[i].value == parenthesisThickness) {
+                            sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value / sacrificeExpr[i + 1].value;
+                            for (int x = i; x < sacrificeExprValue - 2; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                            }
+                            sacrificeExprValue -= 2;
+                            i -= 1;
+                        }
+                    }
+
+                    for (int i = 0; i < sacrificeExprValue; i++) {
+                        if (sacrificeExpr[i].type == ADD && sacrificeExpr[i].value == parenthesisThickness) {
+                            sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value + sacrificeExpr[i + 1].value;
+                            for (int x = i; x < sacrificeExprValue - 2; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                            }
+                            sacrificeExprValue -= 2;
+                            i -= 1;
+                        }
+                        if (sacrificeExpr[i].type == SUBTRACT && sacrificeExpr[i].value == parenthesisThickness) {
+                            sacrificeExpr[i - 1].value = sacrificeExpr[i - 1].value - sacrificeExpr[i + 1].value;
+                            for (int x = i; x < sacrificeExprValue - 2; x++) {
+                                sacrificeExpr[x].type = sacrificeExpr[x + 2].type;
+                                sacrificeExpr[x].value = sacrificeExpr[x + 2].value;
+                            }
+                            sacrificeExprValue -= 2;
+                            i -= 1;
+                        }
+                    }
+
+                    parenthesisThickness -= 1;
+
+                }
+
+                answer = sacrificeExpr[0].value;
+                showAnswer = true;
+
+            }
 
         }
 
@@ -745,113 +761,329 @@ int main() {
 
             ssd1306_clear();
 
+            // Graph
+
+            if (graph == true) {
+
+                int lastX = 0;
+                int lastY = 0;
+
+                ssd1306_line(64, 0, 64, 64);
+                ssd1306_line(0, 32, 128, 32);
+
+                for (int XVALUE = -64; XVALUE < 64; XVALUE++) {
+
+                    graphExprValue = sacrificeExprValue;
+                    for (int i = 0; i < sacrificeExprValue; i ++) {
+                        graphExpr[i].value = sacrificeExpr[i].value;
+                        graphExpr[i].type = sacrificeExpr[i].type;
+                    }
+
+                    int sacrificeParenthesisThickness = parenthesisThickness;
+                   
+                    while (sacrificeParenthesisThickness >= 0) {
+
+                    for (int i = 0; i < graphExprValue; i++) {
+                        if (graphExpr[i].type == Pi && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            if (graphExpr[i - 1].type == NUMBER) {
+                                graphExprValue += 1;
+                                for (int x = graphExprValue - 1; x > i; x -= 1) {
+                                    graphExpr[x].type = graphExpr[x - 1].type;
+                                    graphExpr[x].value = graphExpr[x - 1].value;
+                                }
+                                graphExpr[i].type = MULTIPLY;
+                                graphExpr[i].value = graphExpr[i + 1].value;
+                                graphExpr[i + 1].type = NUMBER;
+                                graphExpr[i + 1].value = PI;
+                                i -= 1;
+                            }
+                            else {
+                                graphExpr[i].type = NUMBER;
+                                graphExpr[i].value = PI;
+                            }
+                        }
+                        if (graphExpr[i].type == ANS && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            if (graphExpr[i - 1].type == NUMBER) {
+                                graphExprValue += 1;
+                                for (int x = graphExprValue - 1; x > i; x -= 1) {
+                                    graphExpr[x].type = graphExpr[x - 1].type;
+                                    graphExpr[x].value = graphExpr[x - 1].value;
+                                }
+                                graphExpr[i].type = MULTIPLY;
+                                graphExpr[i].value = graphExpr[i + 1].value;
+                                graphExpr[i + 1].type = NUMBER;
+                                graphExpr[i + 1].value = answer;
+                                i -= 1;
+                            }
+                            else {
+                                graphExpr[i].type = NUMBER;
+                                graphExpr[i].value = answer;
+                            }
+                        }
+
+                        if (graphExpr[i].type == X && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            if (graphExpr[i - 1].type == NUMBER) {
+                                graphExprValue += 1; 
+                                for (int x = graphExprValue - 1; x > i; x -= 1) {
+                                    graphExpr[x].type = graphExpr[x - 1].type;
+                                    graphExpr[x].value = graphExpr[x - 1].value;
+                                }
+                                graphExpr[i].type = MULTIPLY;
+                                graphExpr[i].value = graphExpr[i + 1].value;
+                                graphExpr[i + 1].type = NUMBER;
+                                graphExpr[i + 1].value = XVALUE;
+                                i -= 1;
+                            }
+                            else {
+                                graphExpr[i].type = NUMBER;
+                                graphExpr[i].value = XVALUE;
+                            }
+                        }
+                    }
+
+                    for (int i = 0; i < graphExprValue; i++) {
+                        if (graphExpr[i].type == POWER && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            graphExpr[i - 1].value = pow(graphExpr[i - 1].value, graphExpr[i + 1].value);
+                            for (int x = i; x < graphExprValue - 2; x++) {
+                                graphExpr[x].type = graphExpr[x + 2].type;
+                                graphExpr[x].value = graphExpr[x + 2].value;
+                            }
+                            graphExprValue -= 2;
+                            i -= 1;
+                        }
+                        if (graphExpr[i].type == ROOT && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            graphExpr[i - 1].value = pow(graphExpr[i - 1].value, 1.0 / graphExpr[i + 1].value);
+                            for (int x = i; x < graphExprValue - 2; x++) {
+                                graphExpr[x].type = graphExpr[x + 2].type;
+                                graphExpr[x].value = graphExpr[x + 2].value;
+                            }
+                            graphExprValue -= 2;
+                            i -= 1;
+                        }
+                        if (graphExpr[i].type == FACTORIAL && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            int z = 1;
+                            for (int x = 0; x < graphExpr[i - 1].value; x++) {
+                                z = (graphExpr[i - 1].value - x) * z;
+                            }
+                            graphExpr[i - 1].value = z;
+                            for (int x = i; x < graphExprValue - 1; x++) {
+                                graphExpr[x].type = graphExpr[x + 1].type;
+                                graphExpr[x].value = graphExpr[x + 1].value;
+                            }
+                            graphExprValue -= 1;
+                            i -= 1;
+                        }
+                    }
+
+                    for (int i = 0; i < graphExprValue; i++) {
+                        if (graphExpr[i].type == LOG && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            graphExpr[i + 1].value = log10(graphExpr[i + 1].value);
+                            for (int x = i; x < sacrificeExprValue - 1; x++) {
+                                graphExpr[x].type = graphExpr[x + 1].type;
+                                graphExpr[x].value = graphExpr[x + 1].value;
+                            }
+                            graphExprValue -= 1;
+                            i -= 1;
+                        }
+                        if (graphExpr[i].type == SIN && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            graphExpr[i + 1].value = sin(graphExpr[i + 1].value * PI / 180.0);
+                            for (int x = i; x < graphExprValue - 1; x++) {
+                                graphExpr[x].type = graphExpr[x + 1].type;
+                                graphExpr[x].value = graphExpr[x + 1].value;
+                            }
+                            graphExprValue -= 1;
+                            i -= 1;
+                        }
+                        if (graphExpr[i].type == COS && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            graphExpr[i + 1].value = cos(graphExpr[i + 1].value * PI / 180.0);
+                            for (int x = i; x < graphExprValue - 1; x++) {
+                                graphExpr[x].type = graphExpr[x + 1].type;
+                                graphExpr[x].value = graphExpr[x + 1].value;
+                            }
+                            graphExprValue -= 1;
+                            i -= 1;
+                        }
+                        if (graphExpr[i].type == TAN && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            graphExpr[i + 1].value = tan(graphExpr[i + 1].value * PI / 180.0);
+                            for (int x = i; x < graphExprValue - 1; x++) {
+                                graphExpr[x].type = graphExpr[x + 1].type;
+                                graphExpr[x].value = graphExpr[x + 1].value;
+                            }
+                            graphExprValue -= 1;
+                            i -= 1;
+                        }
+                    }
+                
+                    for (int i = 0; i < graphExprValue; i++) {
+                        if (graphExpr[i].type == MULTIPLY && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            graphExpr[i - 1].value = graphExpr[i - 1].value * graphExpr[i + 1].value;
+                            for (int x = i; x < graphExprValue - 2; x++) {
+                                graphExpr[x].type = graphExpr[x + 2].type;
+                                graphExpr[x].value = graphExpr[x + 2].value;
+                            }
+                            graphExprValue -= 2;
+                            i -= 1;
+                        }
+                        if (graphExpr[i].type == DIVIDE && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            graphExpr[i - 1].value = graphExpr[i - 1].value / graphExpr[i + 1].value;
+                            for (int x = i; x < graphExprValue - 2; x++) {
+                                graphExpr[x].type = graphExpr[x + 2].type;
+                                graphExpr[x].value = graphExpr[x + 2].value;
+                            }
+                            graphExprValue -= 2;
+                            i -= 1;
+                        }
+                    }
+
+                    for (int i = 0; i < graphExprValue; i++) {
+                        if (graphExpr[i].type == ADD && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            graphExpr[i - 1].value = graphExpr[i - 1].value + graphExpr[i + 1].value;
+                            for (int x = i; x < graphExprValue - 2; x++) {
+                                graphExpr[x].type = graphExpr[x + 2].type;
+                                graphExpr[x].value = graphExpr[x + 2].value;
+                            }
+                            graphExprValue -= 2;
+                            i -= 1;
+                        }
+                        if (graphExpr[i].type == SUBTRACT && graphExpr[i].value == sacrificeParenthesisThickness) {
+                            graphExpr[i - 1].value = graphExpr[i - 1].value - graphExpr[i + 1].value;
+                            for (int x = i; x < graphExprValue - 2; x++) {
+                                graphExpr[x].type = graphExpr[x + 2].type;
+                                graphExpr[x].value = graphExpr[x + 2].value;
+                            }
+                            graphExprValue -= 2;
+                            i -= 1;
+                        }
+                    }
+
+                    sacrificeParenthesisThickness -= 1;
+
+                }
+
+                if (XVALUE > -64) {
+                    ssd1306_line(lastX, lastY, XVALUE + 64, 32 - (int)graphExpr[0].value);
+                }
+                else {
+                    ssd1306_line(XVALUE + 64, 32 - (int)graphExpr[0].value, XVALUE + 64, 32 - (int)graphExpr[0].value);
+                }
+                lastX = XVALUE + 64;
+                lastY = 32 - (int)graphExpr[0].value;
+
+                }
+
+            }
+
             // Input Number/Operation Display
 
-            int x[5] = {0, 0, 0, 0, 0};
-            int xValue = 0;
+            if (graph == false) {
 
-            for (int i = 0; i < exprValue; i++) {
+                int x[5] = {0, 0, 0, 0, 0};
+                int xValue = 0;
 
-                if (x[xValue] > 120) {
-                    xValue += 1;
-                }
+                for (int i = 0; i < exprValue; i++) {
 
-                if (expr[i].type == NUMBER) {
-                    snprintf(text, sizeof(text), "%d", (int)expr[i].value);
-                    ssd1306_text(x[xValue], xValue * 8 + 16, text);
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == ADD) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "+");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == SUBTRACT) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "-");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == DIVIDE) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "/");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == MULTIPLY) {
-                    ssd1306_line(x[xValue] + 3, xValue * 8 + 18, x[xValue] + 4, xValue * 8 + 18);
-                    ssd1306_line(x[xValue] + 4, xValue * 8 + 18, x[xValue] + 4, xValue * 8 + 19);
-                    ssd1306_line(x[xValue] + 4, xValue * 8 + 19, x[xValue] + 3, xValue * 8 + 19);
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == POWER) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "E");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == ROOT) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "R");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == DECIMAL) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, ".");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == LOG) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "L");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == SIN) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "S");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == COS) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "C");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == TAN) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "T");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == FACTORIAL) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "F");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == X) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "X");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == Pi) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "P");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == ANS) {
-                    ssd1306_text(x[xValue], xValue * 8 + 16, "A");
-                    x[xValue] += 6;
-                }
-                if (expr[i].type == PARENTHESIS) {
-                    if (expr[i].value == 1) {
-                        ssd1306_text(x[xValue], xValue * 8 + 16, ")");
+                    if (x[xValue] > 120) {
+                        xValue += 1;
                     }
-                    else {
-                        ssd1306_text(x[xValue], xValue * 8 + 16, "(");
+
+                    if (expr[i].type == NUMBER) {
+                        snprintf(text, sizeof(text), "%d", (int)expr[i].value);
+                        ssd1306_text(x[xValue], xValue * 8 + 16, text);
+                        x[xValue] += 6;
                     }
-                    x[xValue] += 6;
+                    if (expr[i].type == ADD) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "+");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == SUBTRACT) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "-");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == DIVIDE) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "/");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == MULTIPLY) {
+                        ssd1306_line(x[xValue] + 3, xValue * 8 + 18, x[xValue] + 4, xValue * 8 + 18);
+                        ssd1306_line(x[xValue] + 4, xValue * 8 + 18, x[xValue] + 4, xValue * 8 + 19);
+                        ssd1306_line(x[xValue] + 4, xValue * 8 + 19, x[xValue] + 3, xValue * 8 + 19);
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == POWER) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "E");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == ROOT) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "R");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == DECIMAL) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, ".");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == LOG) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "L");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == SIN) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "S");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == COS) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "C");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == TAN) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "T");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == FACTORIAL) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "F");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == X) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "X");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == Pi) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "P");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == ANS) {
+                        ssd1306_text(x[xValue], xValue * 8 + 16, "A");
+                        x[xValue] += 6;
+                    }
+                    if (expr[i].type == PARENTHESIS) {
+                        if (expr[i].value == 1) {
+                            ssd1306_text(x[xValue], xValue * 8 + 16, ")");
+                        }
+                        else {
+                            ssd1306_text(x[xValue], xValue * 8 + 16, "(");
+                        }
+                        x[xValue] += 6;
+                    }
                 }
-            }
 
-            // Answer Display
+                // Answer Display
 
-            if (showAnswer == true) {
-                snprintf(text, sizeof(text), "%.2f", answer);
-                ssd1306_text(0, 0, text);
-            }
-
-            //Morse Display
-
-            for (int i = 0; i < morseValue; i++) {
-                if (morse[i] == 1) {
-                    ssd1306_line(i * 10 + 2, 60, i * 10 + 8, 60);
-                    ssd1306_line(i * 10 + 2, 61, i * 10 + 8, 61);
+                if (showAnswer == true) {
+                    snprintf(text, sizeof(text), "%.2f", answer);
+                    ssd1306_text(0, 0, text);
                 }
-                if (morse[i] == 0) {
-                    ssd1306_line(i * 10 + 4, 60, i * 10 + 5, 60);
-                    ssd1306_line(i * 10 + 4, 61, i * 10 + 5, 61);
+
+                //Morse Display
+
+                for (int i = 0; i < morseValue; i++) {
+                    if (morse[i] == 1) {
+                        ssd1306_line(i * 10 + 2, 60, i * 10 + 8, 60);
+                        ssd1306_line(i * 10 + 2, 61, i * 10 + 8, 61);
+                    }
+                    if (morse[i] == 0) {
+                        ssd1306_line(i * 10 + 4, 60, i * 10 + 5, 60);
+                        ssd1306_line(i * 10 + 4, 61, i * 10 + 5, 61);
+                    }
                 }
+
             }
             
             ssd1306_show(i2c0, OLED_ADDR);
@@ -859,6 +1091,7 @@ int main() {
 
         displayChange = false;
         execute = false;
+        graph = false;
 
     }
 }
