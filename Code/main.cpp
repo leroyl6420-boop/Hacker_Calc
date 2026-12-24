@@ -110,6 +110,18 @@ int main() {
 
     // Variables
 
+    bool notes = false;
+
+    bool start = true;
+
+    bool help = false;
+
+    bool formulas = false;
+
+    int set = 0;
+
+    int question = 0;
+
     // Set #'s
     const double PI = 3.14159265;
     double radians = 0.0;
@@ -280,6 +292,21 @@ int main() {
             buttonState1 = reading1;
             if (buttonState1 == 0) {
                 lastConfirmedPress1 = time_us_64() / 1000;
+
+                if (help == true) {
+                    if (question == 0) {
+                        question = 20;
+                    }
+                    else {
+                        question = 0;
+                    }
+                    displayChange = true;
+                }
+
+                if (formulas == true) {
+                    set += 1;
+                }
+
             }
             if (buttonState1 == 1 && morseValue < 5) {
                 lastConfirmedRelease1 = time_us_64() / 1000;
@@ -290,7 +317,9 @@ int main() {
                     morse[morseValue] = 0;
                 }
                 morseValue += 1;
-                displayChange = true;
+                if (help == false && question != 21) {
+                    displayChange = true;
+                }
             }
         }
         lastReading1 = reading1;
@@ -303,6 +332,12 @@ int main() {
         if (time_us_64() / 1000 - lastChange2 > DEBOUNCE && reading2 != buttonState2) {
             buttonState2 = reading2;
             if (buttonState2 == 0) {
+
+                if (help == true && question == 0) {
+                    question = 21;
+                    displayChange = true;
+                } 
+
                 if (aChange == true) {
                     if (a == 0) {
                         if (bChange == true) {
@@ -311,12 +346,14 @@ int main() {
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 1;
                             }
                             else {
                                 expr[exprValue].type = MULTIPLY;
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 2;
                             }
                         }
                         if (dChange == true) {
@@ -325,12 +362,14 @@ int main() {
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 3;
                             }
                             else {
                                 expr[exprValue].type = DIVIDE;
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 4;
                             }
                         }
                     }
@@ -341,12 +380,14 @@ int main() {
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 5;
                             }
                             else {
                                 expr[exprValue].type = ROOT;
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 6;
                             }
                         }
                         if (dChange == true) {
@@ -355,10 +396,12 @@ int main() {
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 7;
                             }
                             else {
                                 lastConfirmedPress3 = time_us_64() / 1000;
                                 endParenthesis = true;
+                                question = 8;
                             }
                         }
                     }
@@ -371,12 +414,14 @@ int main() {
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 9;
                             }
                             else {
                                 expr[exprValue].type = SIN;
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 10;
                             }
                         }
                         if (dChange == true) {
@@ -385,12 +430,14 @@ int main() {
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 11;
                             }
                             else {
                                 expr[exprValue].type = TAN;
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 12; 
                             }
                         }
                     }
@@ -401,12 +448,14 @@ int main() {
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 13;
                             }
                             else {
                                 expr[exprValue].type = Pi;
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 14;
                             }
                         }
                         if (dChange == true) {
@@ -415,12 +464,14 @@ int main() {
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 15;
                             }
                             else {
                                 expr[exprValue].type = ANS;
                                 expr[exprValue].value = 0.0;
                                 exprValue += 1;
                                 displayChange = true;
+                                question = 16;
                             }
                         }
                     }
@@ -456,6 +507,17 @@ int main() {
             if (buttonState3 == 0) {
                 execute = true;
                 displayChange = true;
+
+                if (help == true) {
+                    if (question == 0) {
+                        question = 22;
+                    }
+                    else {
+                        question = 0;
+                    }
+                    displayChange = true;
+                }
+
             } 
         }
         lastReading3 = reading3;
@@ -469,6 +531,12 @@ int main() {
             buttonState4 = reading4;
             if (buttonState4 == 0) {
                 lastConfirmedPress2 = time_us_64() / 1000;
+                if (help == true) {
+                    help = false;
+                }
+                if (formulas == true) {
+                    formulas = false;
+                }
             }
             if (buttonState4 == 1) {
                 lastConfirmedRelease2 = time_us_64() / 1000;
@@ -492,7 +560,27 @@ int main() {
         //Morse to Numbers
 
         if (morseValue == 5) {
-            
+
+            // Notes Check
+
+            if (morse[0] == 0 && morse [1] == 1 && morse[2] == 0 && morse[3] == 0 && morse[4] == 0) {
+                notes = true;
+            }
+
+            // Help Check
+
+            if (morse[0] == 0 && morse[1] == 0 && morse[2] == 1 && morse[3] == 0 && morse[4] == 0) {
+                help = true;
+                question = 0;
+            }
+
+            // Formula Check
+
+            if (morse[0] == 0 && morse[1] == 0 && morse[2] == 0 && morse[3] == 1 && morse[4] == 0) {
+                formulas = true;
+                set = 0;
+            }
+
             // Validity Check
             int morseChange = 0;
             for (int i = 1; i < morseValue; i++) {
@@ -879,6 +967,7 @@ int main() {
 
         //Display
 
+
         if (displayChange == true) {
 
             ssd1306_clear();
@@ -998,7 +1087,7 @@ int main() {
                     ssd1306_text(0, 0, text);
                 }
 
-                //Morse Display
+                // Morse Display
 
                 for (int i = 0; i < morseValue; i++) {
                     if (morse[i] == 1) {
@@ -1012,13 +1101,257 @@ int main() {
                 }
 
             }
-            
+
+            if (notes == true) {
+
+                ssd1306_clear();
+
+                ssd1306_text(50, 0, "LEFT");
+                ssd1306_text(0, 10, "1");
+                ssd1306_text(30, 10, "2");
+                ssd1306_text(60, 10, "3");
+                ssd1306_text(90, 10, "4");
+
+                ssd1306_text(100, 20, "1");
+                ssd1306_text(100, 30, "2");
+                ssd1306_text(100, 40, "3");
+                ssd1306_text(100, 50, "4");
+                ssd1306_text(110, 10, "R");
+                ssd1306_text(110, 20, "I");
+                ssd1306_text(110, 30, "G");
+                ssd1306_text(110, 40, "H");
+                ssd1306_text(110, 50, "T");
+
+                ssd1306_text(0, 20, "+");
+                ssd1306_text(30, 20, "E");
+                ssd1306_text(60, 20, "L");
+                ssd1306_text(90, 20, "X");
+                ssd1306_line(3, 33, 4, 33);
+                ssd1306_line(3, 34, 4, 34);
+                ssd1306_text(30, 30, "R");
+                ssd1306_text(60, 30, "S");
+                ssd1306_text(90, 30, "P");
+                ssd1306_text(0, 40, "-");
+                ssd1306_text(30, 40, ".");
+                ssd1306_text(60, 40, "C");
+                ssd1306_text(90, 40, "F");
+                ssd1306_text(0, 50, "/");
+                ssd1306_text(30, 50, "()");
+                ssd1306_text(60, 50, "T");
+                ssd1306_text(90, 50, "A");
+            }
+
+            if (start == true) {
+                ssd1306_text(0, 0, "HACKERCALC");
+                ssd1306_text(90, 0, "V5.0");
+                ssd1306_text(0, 20, ".-... NOTES");
+                ssd1306_text(0, 30, "..-.. HELP");
+                ssd1306_text(0, 40, "...-. FORMULAS");
+                ssd1306_text(0, 50, ".-.-. SECRET");
+            }
+
+            if (help == true) {
+
+                ssd1306_clear();
+
+                if (question == 0) {
+                    ssd1306_text(0, 0, "HACKERCALC HELP DESK");
+                    ssd1306_text(0, 20, "TL = BUTTONS?");
+                    ssd1306_text(0, 30, "TR = OPERATIONS?");
+                    ssd1306_text(0, 40, "BL = OTHER?");
+                    ssd1306_text(0, 50, "BR TO EXIT");
+                }
+                if (question == 20) {
+                    ssd1306_text(0, 0, "BUTTONS");
+                    ssd1306_text(0, 20, "TOP LEFT = MORSE");
+                    ssd1306_text(0, 30, "TOP RIGHT = OPERATION");
+                    ssd1306_text(0, 40, "BOTTOM LEFT = EXECUTE");
+                    ssd1306_text(0, 50, "BOTTOM LEFT = CLEAR");
+                }
+                if (question == 21) {
+                    ssd1306_text(0, 0, "OPERATIONS");
+                    ssd1306_text(0, 20, "INPUT AN OPERATION");
+                    ssd1306_text(0, 30, "TO LEARN MORE");
+                }
+                if (question == 22) {
+                    ssd1306_text(0, 0, "HACKERCALC V5.0");
+                    ssd1306_text(0, 20, "MADE BY LEROY LU");
+                    ssd1306_text(0, 30, "FOR ANY QUESTIONS");
+                    ssd1306_text(0, 40, "OR PRETTY GIRLS");
+                    ssd1306_text(0, 50, "CALL +1 657-357-4455");
+                }
+
+                if (question == 1) {
+                    ssd1306_text(0, 0, "ADDITION");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "+");
+                    ssd1306_text(0, 30, "Y + Z RESULTS IN THE");
+                    ssd1306_text(0, 40, "SUM OF TWO VARIABLES");
+                    ssd1306_text(0, 50, "Y AND Z");
+                }
+                if (question == 2) {
+                    ssd1306_text(0, 0, "MULTIPLICATION");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_line(102, 18, 103, 18);
+                    ssd1306_line(102, 19, 103, 19);
+                    ssd1306_text(0, 30, "Y   Z RESUTLS IN THE");
+                    ssd1306_line(14, 32, 15, 32);
+                    ssd1306_line(14, 33, 15, 33);
+                    ssd1306_text(0, 40, "PRODUCT OF TWO");
+                    ssd1306_text(0, 50, "VARIABLES Y AND Z");
+                }
+                if (question == 3) {
+                    ssd1306_text(0, 0, "SUBTRACTION");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "-");
+                    ssd1306_text(0, 30, "Y - Z RESULTS IN THE");
+                    ssd1306_text(0, 40, "DIFFERENCE OF TWO");
+                    ssd1306_text(0, 50, "VARIABLES Y AND Z");
+                }
+                if (question == 4) {
+                    ssd1306_text(0, 0, "DIVISION");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "/");
+                    ssd1306_text(0, 30, "Y / Z RESULTS IN THE");
+                    ssd1306_text(0, 40, "QUOTIENT OF TWO");
+                    ssd1306_text(0, 50, "VARIABLES Y AND Z");
+                }
+                if (question == 5) {
+                    ssd1306_text(0, 0, "EXPONENTIATION");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "E");
+                    ssd1306_text(0, 30, "YEZ RESULTS IN");
+                    ssd1306_text(0, 40, "VARIABLE Y TO THE");
+                    ssd1306_text(0, 50, "POWER OF Z");
+                }
+                if (question == 6) {
+                    ssd1306_text(0, 0, "RADICALS");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "R");
+                    ssd1306_text(0, 30, "YRZ RESULTS IN");
+                    ssd1306_text(0, 40, "VARIABLE Y TO THE");
+                    ssd1306_text(0, 50, "ROOT OF Z");
+                }
+                if (question == 7) {
+                    ssd1306_text(0, 0, "DECIMALS");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, ".");
+                    ssd1306_text(0, 30, "Y.Z RESULTS IN Y PLUS");
+                    ssd1306_text(0, 40, "BASE 10 EXTENSIONS");
+                    ssd1306_text(0, 50, "USING Z");
+                }
+                if (question == 8) {
+                    ssd1306_text(0, 0, "PARENTHESIS");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "()");
+                    ssd1306_text(0, 30, "(Y + Z) RESULTS IN");
+                    ssd1306_text(0, 40, "THE PRIORITY OF");
+                    ssd1306_text(0, 50, "COMPUTING Y + Z");
+                }
+                if (question == 9) {
+                    ssd1306_text(0, 0, "LOGARITHMS");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "L");
+                    ssd1306_text(0, 30, "LY RESULTS IN");
+                    ssd1306_text(0, 40, "LOG BASE 10 OF Y");
+                    ssd1306_text(0, 50, "REFER TO LOG OF BASE");
+                }
+                if (question == 10) {
+                    ssd1306_text(0, 0, "SINE");
+                    ssd1306_text(0, 16, "RESPRESENTED BY");
+                    ssd1306_text(100, 16, "S");
+                    ssd1306_text(0, 30, "SY RESULTS IN");
+                    ssd1306_text(0, 40, "THE SINE OF Y");
+                }
+                if (question == 11) {
+                    ssd1306_text(0, 0, "COSINE");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "C");
+                    ssd1306_text(0, 30, "CY RESULTS IN");
+                    ssd1306_text(0, 40, "THE COSINE OF Y");
+                }
+                if (question == 12) {
+                    ssd1306_text(0, 0, "TANGENT");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "T");
+                    ssd1306_text(0, 30, "TY RESULTS IN");
+                    ssd1306_text(0, 40, "THE TANGENT OF Y");
+                }
+                if (question == 13) {
+                    ssd1306_text(0, 0, "VARIABLE");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "X");
+                    ssd1306_text(0, 30, "X RESULTS IN A");
+                    ssd1306_text(0, 40, "GRAPH Y = X, USE");
+                    ssd1306_text(0, 50, "AFTER COEFFICIENTS");
+                }
+                if (question == 14) {
+                    ssd1306_text(0, 0, "PI");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "P");
+                    ssd1306_text(0, 30, "P RESULTS IN 3.14");
+                    ssd1306_text(0, 40, "IN ITS PLACE, USE");
+                    ssd1306_text(0, 50, "AFTER COEFFICIENTS");
+                }
+                if (question == 15) {
+                    ssd1306_text(0, 0, "FACTORIAL");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "F");
+                    ssd1306_text(0, 30, "YF RESULTS IN THE");
+                    ssd1306_text(0, 40, "PRODUCT OF Y AND ALL");
+                    ssd1306_text(0, 50, "SMALLER INTEGERS > 0");
+                }
+                if (question == 16) {
+                    ssd1306_text(0, 0, "ANSWER");
+                    ssd1306_text(0, 16, "REPRESENTED BY");
+                    ssd1306_text(100, 16, "A");
+                    ssd1306_text(0, 30, "A REPRESENTS THE");
+                    ssd1306_text(0, 40, "PREVIOUS ANSWER, USE");
+                    ssd1306_text(0, 50, "AFTER COEFFICIENTS");
+                }
+            }
+
+            if (formulas == true) {
+
+                ssd1306_clear();
+
+                if (set == 0) {
+                    ssd1306_text(0, 0, "PYTHAGOREAM THEOREM");
+                    ssd1306_text(0, 16, "AE2 + BE2 = CE2");
+                    ssd1306_line(50, 30, 50, 50);
+                    ssd1306_line(50, 50, 78, 50);
+                    ssd1306_line(78, 50, 50, 30);
+                    ssd1306_text(40, 37, "A");
+                    ssd1306_text(60, 53, "B");
+                    ssd1306_text(65, 32, "C");
+                }
+
+                if (set == 2) {
+                    ssd1306_text(0, 0, "DIFFERENCE OF SQUARES");
+                    ssd1306_text(0, 16, "AE2 - BE2 = ");
+                    ssd1306_text(0, 26, "(A + B)(A - B)");
+                }
+
+                if (set == 3) {
+                    ssd1306_text(0, 0, "SQUARE OF SUM");
+                    ssd1306_text(0, 16, "(A + B)E2 =");
+                    ssd1306_text(0, 26, "AE2 + BE2 + 2AB");
+                }
+
+                if (set == 4) {
+                    set = 0;
+                }
+            }
+
             ssd1306_show(i2c0, OLED_ADDR);
+
         }
 
         displayChange = false;
         execute = false;
         graph = false;
+        start = false;
+        notes = false;
 
     }
 }
