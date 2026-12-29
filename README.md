@@ -1,5 +1,5 @@
 # Hacker_Calc
-A basic calculator made from a perfboard, Waveshare RP2040 Zero, and buttons!
+A basic calculator made on a custom PCB and powered by a Waveshare RP2040 Zero! Battery-powered with a lipo, coded in C++, full scientific calculator capabilities + graphing!
 
 ![The HackerCalc V1.0!](Assets/IMG_0610.jpg)
 
