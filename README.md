@@ -35,12 +35,16 @@ Below are two charts showing operation inputs for the Alpha and Beta buttons. Th
 
 Alpha operation inputs:
 
+|   |   |   |       |         |
+| - | - | - | ----- | ------- |
 |      | TLSW | TRSW | BLSW | BRSW |
 | UP   | +    | ^    | -    | .    |
 | DOWN | *    | ROOT | /    | ()   |
 
 Beta operation inputs:
 
+|   |   |   |       |         |
+| - | - | - | ----- | ------- |
 |      | TLSW | TRSW | BLSW | BRSW |
 | UP   | X    | SIN  | LOG  | TAN  |
 | DOWN | ANS  | COS  | !    | Pi   |
