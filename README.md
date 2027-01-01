@@ -25,6 +25,7 @@ Download main.cpp and the SSD1306 drivers from the V6.0 Code folder, make a proj
 
 Here is a diagram of the HackerCalc's button layout:
 
+|   |   |   |       |         |
 | - | - | - | ----- | ------- |
 | 1 | 2 | 3 | Alpha | Execute |
 | 4 | 5 | 6 | Beta  | Help    |
