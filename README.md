@@ -1,7 +1,7 @@
 # Hacker_Calc
 A basic calculator made on a custom PCB and powered by a Waveshare RP2040 Zero! Battery-powered with a lipo, coded in C++, full scientific calculator capabilities + graphing!
 
-![The HackerCalc V1.0!](Assets/IMG_0610.jpg)
+![The HackerCalc V6.0!](Assets/V6.JPG)
 
 The OLED is for displaying what you wrote and the answer (duh), the buttons execute actions, and the switches set the operation.
 
