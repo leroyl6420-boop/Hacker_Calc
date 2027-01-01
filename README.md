@@ -51,6 +51,19 @@ Beta operation inputs:
 
 Flick the appropriate switch to the appropriate position (if it's already in the appropriate position, flick it to the wrong position and back again), and press the appropriate button to input the operation you want. If you find yourself having trouble memorizing all of these inputs, you can quickly press the "help" button (very right column of middle row) while typing to refer to a quick cheat sheet. 
 
+# PICTURES
+
+Some pictures of the HackerCalc!
+
+![HackerCalc doing a very basic operation](Assets/V6C.JPG)
+HackerCalc performing 13 * 12
+
+![HackerCalc's graphing function](Assets/V6X.JPG)
+HackerCalc graphing y = x
+
+![HackerCalc graphing y = x^2](Assets/V6XE2.JPG)
+HackerCalc graphing y = x^2
+
 # AI USE
 
 AI was used to debug. 
